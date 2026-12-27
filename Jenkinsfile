@@ -2,25 +2,30 @@ pipeline{
     agent any
 
     stages{
-        stage("Checkout") {
-            steps{
-                echo "Checking out code..."
-            }
+        stage('Install Tools'){
+            sh "sudo apt update"
+            sh "sudo apt install nodejs npm -y"
+            echo "nodejs and npm installed successfully"
         }
-        stage("build") {
-            steps{
-                echo "Building..."
-            }
+
+        srage('install dependencies'){
+            sh"npm install"
+            echo "dependencies installed successfully"
         }
-        stage("Depoly") {
-            steps{
-                echo "Deploying..."
-            }
+
+         srage('build'){
+            sh"npm run build"
+            echo "build successfully"
         }
-        stage("Monitoring") {
-            steps{
-                echo "Monitoring..."
-            }
+
+        
+         srage('deploy'){
+            sh"sudo cp -r dist/* /var/www/html/"
+            sh"sudo systemctl restart ngnix"
+            echo "deployment successfully"
         }
+
+
+    
     }
 }
