@@ -1,51 +1,54 @@
-pipeline {
+pipeline{
     agent any
-
-    stages {
-
-        stage('Checkout SCM') {
-            steps {
-                checkout scm
-                echo "Code checkout successfully"
-            }
+    stages { 
+        stage('Checkout SCM'){
+           steps{
+            checkout scm
+            echo "Code checked out successfully"
+           }
         }
 
-        stage('Install Tools') {
-            steps {
-                
+        stage('Install Tools'){
+            steps{
                 sh "sudo apt update"
                 sh "sudo apt install nodejs npm nginx -y"
-                echo "NodeJS, NPM and Nginx installed successfully"
+                echo "Node js and npm installed successfully"
             }
         }
 
-        stage('Install Dependencies') {
-            steps {
+         stage('Install dependencies'){
+            steps{ 
+
+                dir('React-jenkins-App') {
+                  sh "pwd"
+                  sh "npm install"
+                  echo "dependencies installed successfully"  
+                }
+                
+                
+            }
+
+        } 
+        
+        stage('Build'){
+            steps{
                 dir('React-jenkins-App'){
-                sh "pwd"
-                sh "npm install"
-                echo "Dependencies installed successfully"
-                }
-            }
-        }
-
-        stage('Build') {
-            steps {
-                dir(React-jenkins-App){
                 sh "npm run build"
-                echo "Build successfully"
+                echo "Build completed successfully"
                 }
             }
+        
         }
 
-        stage('Deploy') {
-            steps {
-                dir(react-jenkins-App){
-                sh "sudo cp -r dist/* /var/www/html/"
+         stage('deploy'){
+           steps{
+                dir('React-jenkins-App'){
+                sh "sudo cp -r ./dist/* /var/www/html/"
                 sh "sudo systemctl restart nginx"
-                echo "Deployment successfully"
-                }
-            }
+                echo "deployment successfully"
+           }
         }
+
     }
+}
 }
